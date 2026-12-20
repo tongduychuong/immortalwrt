@@ -2,7 +2,7 @@
 
 from os import getenv, environ
 from pathlib import Path
-from subprocess import run, PIPE
+from subprocess import run, PIPE, DEVNULL
 from sys import argv
 import json
 import re
@@ -25,7 +25,10 @@ def get_initial_output(image_info):
     # preserve existing profiles.json
     if output_path.is_file():
         profiles = json.loads(output_path.read_text())
-        if profiles["version_code"] == image_info["version_code"]:
+        if (
+            profiles["version_code"] == image_info["version_code"]
+            and profiles["target"] == image_info["target"]
+        ):
             return profiles
     return image_info
 
@@ -91,6 +94,15 @@ if output:
         "release": linux_release,
         "vermagic": linux_vermagic,
     }
+
+    git_commit = run(
+        ["git", "rev-parse", "HEAD"],
+        stdout=PIPE,
+        stderr=DEVNULL,
+        universal_newlines=True,
+    )
+    if git_commit.returncode == 0:
+        output["git_commit"] = git_commit.stdout.strip()
 
     for artifact in "imagebuilder", "sdk", "toolchain":
         filename = add_artifact(artifact)

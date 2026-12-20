@@ -102,14 +102,6 @@
 	pinctrl-names = "default";
 };
 
-&crypto {
-	status = "okay";
-};
-
-&cryptobam {
-	status = "okay";
-};
-
 &prng {
 	status = "okay";
 };
@@ -132,6 +124,8 @@
 		reg = <0>;
 		nand-ecc-engine = <&qpic_nand>;
 		nand-bus-width = <8>;
+		nand-ecc-strength = <8>;
+		nand-ecc-step-size = <512>;
 
 		partitions {
 			compatible = "fixed-partitions";
@@ -268,6 +262,7 @@
 			partition@2e80000 {
 				label = "rootfs";
 				reg = <0x02e80000 0x5180000>;
+				linux,rootfs;
 			};
 		};
 	};
@@ -392,11 +387,11 @@
 		compatible = "qca,qca8337";
 		reg = <17>;
 
-		ports {
+		ethernet-ports {
 			#address-cells = <1>;
 			#size-cells = <0>;
 
-			port@1 {
+			ethernet-port@1 {
 				reg = <1>;
 				label = "lan1";
 				phy-handle = <&qca8337_0>;
@@ -414,7 +409,7 @@
 				};
 			};
 
-			port@2 {
+			ethernet-port@2 {
 				reg = <2>;
 				label = "lan2";
 				phy-handle = <&qca8337_1>;
@@ -432,7 +427,7 @@
 				};
 			};
 
-			port@3 {
+			ethernet-port@3 {
 				reg = <3>;
 				label = "lan3";
 				phy-handle = <&qca8337_2>;
@@ -450,7 +445,7 @@
 				};
 			};
 
-			port@4 {
+			ethernet-port@4 {
 				reg = <4>;
 				phy-handle = <&qca8337_3>;
 				phy-mode = "gmii";
@@ -549,13 +544,9 @@
 };
 
 &pcie1 {
-	/*
-	 * although the pcie1 phy probes successfully, the controller is unable
-	 * to bring it up. So let's disable it until a solution is found.
-	 */
-	status = "disabled";
+	status = "okay";
 
-	perst-gpios = <&tlmm 18 GPIO_ACTIVE_LOW>;
+	perst-gpios = <&tlmm 18 GPIO_ACTIVE_HIGH>;
 
 	pcie@0 {
 		wifi@0,0 {
